@@ -1,0 +1,237 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-950: #0A1628;
+  --color-navy-900: #0D1B2A;
+  --color-navy-800: #102542;
+  --color-navy-700: #13294B;
+  --color-navy-600: #1E3A5F;
+  --color-navy-500: #2A4A7F;
+  --color-accent: #38BDF8;
+  --color-accent-dim: #1E6EA1;
+  --color-text-primary: #E2E8F0;
+  --color-text-secondary: #94A3B8;
+  --color-text-dim: #64748B;
+  --color-status-green: #22C55E;
+  --color-status-amber: #F59E0B;
+  --color-status-red: #EF4444;
+  --color-glass: rgba(16, 37, 66, 0.6);
+  --color-glass-border: rgba(30, 58, 95, 0.5);
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+/* Base */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-navy-950);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-navy-950);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-navy-600);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent-dim);
+}
+
+/* HUD Grid Background */
+.hud-grid {
+  background-image:
+    linear-gradient(rgba(30, 58, 95, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30, 58, 95, 0.12) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* HUD Corner Marks */
+.hud-corners {
+  position: relative;
+}
+.hud-corners::before,
+.hud-corners::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: var(--color-accent);
+  pointer-events: none;
+  opacity: 0.6;
+}
+.hud-corners::before {
+  top: 0;
+  left: 0;
+  border-top: 2px solid;
+  border-left: 2px solid;
+}
+.hud-corners::after {
+  top: 0;
+  right: 0;
+  border-top: 2px solid;
+  border-right: 2px solid;
+}
+.hud-corners-bottom {
+  position: relative;
+}
+.hud-corners-bottom::before,
+.hud-corners-bottom::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: var(--color-accent);
+  pointer-events: none;
+  opacity: 0.6;
+}
+.hud-corners-bottom::before {
+  bottom: 0;
+  left: 0;
+  border-bottom: 2px solid;
+  border-left: 2px solid;
+}
+.hud-corners-bottom::after {
+  bottom: 0;
+  right: 0;
+  border-bottom: 2px solid;
+  border-right: 2px solid;
+}
+
+/* Glass Card */
+.glass-card {
+  background: var(--color-glass);
+  border: 1px solid var(--color-glass-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 8px;
+}
+
+/* Glow effects */
+.glow-accent {
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.15), 0 0 60px rgba(56, 189, 248, 0.05);
+}
+.glow-text {
+  text-shadow: 0 0 20px rgba(56, 189, 248, 0.5);
+}
+
+/* Radar animation */
+@keyframes radar-sweep {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+.radar-sweep {
+  animation: radar-sweep 4s linear infinite;
+}
+
+/* Pulse */
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+.pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* Scroll indicator bounce */
+@keyframes scroll-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(8px); }
+}
+.scroll-bounce {
+  animation: scroll-bounce 2s ease-in-out infinite;
+}
+
+/* Status badge colors */
+.status-operative { color: var(--color-status-green); }
+.status-limited { color: var(--color-status-amber); }
+.status-inactive { color: var(--color-status-red); }
+.severity-critical { color: var(--color-status-red); }
+.severity-high { color: var(--color-status-amber); }
+.severity-medium { color: var(--color-status-amber); }
+.severity-low { color: var(--color-status-green); }
+
+.bg-status-operative { background-color: var(--color-status-green); }
+.bg-status-limited { background-color: var(--color-status-amber); }
+.bg-status-inactive { background-color: var(--color-status-red); }
+.bg-severity-critical { background-color: var(--color-status-red); }
+.bg-severity-high { background-color: var(--color-status-amber); }
+.bg-severity-medium { background-color: var(--color-status-amber); }
+.bg-severity-low { background-color: var(--color-status-green); }
+
+/* Progress bar */
+.progress-bar {
+  background: linear-gradient(90deg, var(--color-accent), #0EA5E9);
+  transition: width 0.15s ease-out;
+}
+
+/* Tactical map styles */
+.tactical-zone {
+  fill: rgba(56, 189, 248, 0.08);
+  stroke: var(--color-accent);
+  stroke-width: 1;
+  stroke-dasharray: 8 4;
+}
+
+.tactical-route {
+  stroke: var(--color-accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 3;
+  fill: none;
+  opacity: 0.7;
+}
+
+/* Nav link active */
+.nav-active {
+  color: var(--color-accent);
+  border-left-color: var(--color-accent);
+}
+
+/* React Flow overrides */
+.react-flow__background {
+  background-color: transparent !important;
+}
+.react-flow__controls button {
+  background-color: var(--color-navy-800) !important;
+  border-color: var(--color-navy-600) !important;
+  color: var(--color-text-primary) !important;
+  fill: var(--color-text-primary) !important;
+}
+.react-flow__controls button:hover {
+  background-color: var(--color-navy-700) !important;
+}
+.react-flow__minimap {
+  background-color: var(--color-navy-900) !important;
+  border: 1px solid var(--color-navy-600) !important;
+  border-radius: 4px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .radar-sweep,
+  .pulse-glow,
+  .scroll-bounce {
+    animation: none !important;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
