@@ -1,34 +1,7 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-
-// Animated counter hook
-export function useAnimatedCounter(target: number, duration: number = 1500, enabled: boolean = true): number {
-  const [value, setValue] = useState(0);
-  const startTime = useRef<number | null>(null);
-  const rafId = useRef<number>(0);
-
-  useEffect(() => {
-    if (!enabled) return;
-    startTime.current = null;
-
-    const animate = (timestamp: number) => {
-      if (!startTime.current) startTime.current = timestamp;
-      const progress = Math.min((timestamp - startTime.current) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setValue(Math.round(eased * target));
-      if (progress < 1) {
-        rafId.current = requestAnimationFrame(animate);
-      }
-    };
-
-    rafId.current = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(rafId.current);
-  }, [target, duration, enabled]);
-
-  return value;
-}
+import { useState, useEffect } from 'react';
 
 // Section observer hook
-export function useActiveSection(sectionIds: string[]): string {
+export function useActiveSection(sectionIds: readonly string[]): string {
   const [activeId, setActiveId] = useState(sectionIds[0] || '');
 
   useEffect(() => {
@@ -61,32 +34,6 @@ export function useActiveSection(sectionIds: string[]): string {
   return activeId;
 }
 
-// In-view detection hook
-export function useInView(threshold: number = 0.2): [React.RefObject<HTMLDivElement | null>, boolean] {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const [inView, setInView] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          setInView(true);
-          observer.disconnect();
-        }
-      },
-      { threshold }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [threshold]);
-
-  return [ref, inView];
-}
-
 // Scroll progress hook
 export function useScrollProgress(): number {
   const [progress, setProgress] = useState(0);
@@ -112,33 +59,41 @@ export function useScrollProgress(): number {
   return progress;
 }
 
-// Live clock hook
-export function useLiveClock(): string {
-  const [time, setTime] = useState(() => new Date().toISOString());
+/**
+ * Story progress: maps the scroll position onto chapters.
+ * Returns t in [0, n] where chapter i covers [i, i + 1), measured at a reading
+ * line (mid-screen on desktop, lower on mobile where the chart sits on top).
+ */
+export function useStoryProgress(chapterIds: readonly string[]): number {
+  const [t, setT] = useState(0);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setTime(new Date().toISOString());
-    }, 1000);
-    return () => clearInterval(interval);
-  }, []);
+    let raf = 0;
+    const compute = () => {
+      raf = 0;
+      const line = window.innerHeight * (window.innerWidth < 1024 ? 0.78 : 0.5);
+      let value = 0;
+      chapterIds.forEach((id, i) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        if (line >= r.top) value = i + Math.min(1, (line - r.top) / r.height);
+      });
+      setT(value);
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(compute);
+    };
 
-  return time;
-}
+    compute();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      cancelAnimationFrame(raf);
+    };
+  }, [chapterIds]);
 
-// Debounced search
-export function useDebouncedValue<T>(value: T, delay: number = 300): T {
-  const [debounced, setDebounced] = useState(value);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delay);
-    return () => clearTimeout(timer);
-  }, [value, delay]);
-
-  return debounced;
-}
-
-// Filter callback
-export function useFilter<T>(items: T[], filterFn: (item: T) => boolean): T[] {
-  return useCallback(() => items.filter(filterFn), [items, filterFn])();
+  return t;
 }

@@ -1,53 +1,53 @@
-# ⚔️ OPERACIÓN TRIDENT STORM — Panel Táctico de Misión Aérea
+# Operación Trident Storm — Expediente
 
-> **Aplicación web interactiva tipo scrollytelling** que presenta una misión militar aérea ficticia: activos desplegados, amenazas identificadas, relaciones entre ellos y evaluación de riesgo. Estilo centro de mando / HUD táctico.
+> **Aplicación web de scrollytelling** que cuenta una misión aérea ficticia sobre una mesa de planificación: una carta de papel donde, al desplazarse, despegan las formaciones, aparecen las amenazas y se trazan a lápiz los enlaces entre ellas.
 
-![Hero](screenshots/01_hero.png)
+![Portada](screenshots/01_cover.png)
 
 ---
 
 ## ✨ Características
 
-- 🎯 **Hero animado** con radar en tiempo real, reloj UTC en vivo y clasificación de la misión
-- 📊 **Resumen de misión** con línea temporal de fases, KPIs animados y mapa táctico SVG
-- 🛡️ **Inventario de activos** con filtros por categoría/estado, buscador y panel de detalle lateral
-- ⚠️ **Amenazas** con tarjetas de severidad, matriz de riesgo interactiva (probabilidad × impacto) y gráfico de distribución
-- 🔗 **Grafo de relaciones** interactivo (React Flow) entre activos y amenazas con resaltado al hover, filtros y tabla de mitigación
-- 📋 **Evaluación final** con conclusiones y nivel de riesgo global
-- 📱 **Responsive** — funcional en escritorio, tablet y móvil
-- 🧭 **Navegación lateral fija** con indicador de sección activa y barra de progreso de scroll
+- 🗂️ **Portada de expediente** en carpeta de papel manila con sello de clasificación
+- 🗺️ **Carta táctica fija** que avanza con el scroll: el desplazamiento mueve el **reloj de la misión** fase a fase
+- ✈️ **Despegue y tránsito animados**: cada formación sale de la base y traza su ruta hasta su estación
+- ◆ **Amenazas reveladas por severidad**, con círculos de impacto, frente meteorológico y un recuadro «fuera de carta» para las que no tienen posición
+- 🔗 **Enlaces a lápiz**: azul continuo = contrarresta, rojo discontinuo = amenaza a; grosor = intensidad. Al pasar el cursor sobre una unidad se aíslan sus enlaces
+- ✍️ **Anotaciones a lápiz rojo** generadas a partir de los datos (prioridad 1, unidad más expuesta, disponibilidad limitada)
+- 📇 **Fichas** con el detalle completo de cada unidad o amenaza, navegables entre sí
+- 📋 **Informe de riesgo** y **anexos** con inventario, registro de amenazas y matriz de riesgo en papel milimetrado
+- 📱 **Responsive** — en móvil la carta queda fija arriba y el texto pasa por debajo
+- ♿ Marcadores navegables con teclado, forma + trazo además del color, y `prefers-reduced-motion` respetado
 
 ---
 
 ## 📸 Capturas de Pantalla
 
-### Resumen de la Misión
-Objetivo, fases, KPIs con contadores animados y mapa táctico estilizado.
+### Despegue
+El reloj avanza con el scroll; el contador superior refleja cuántas aeronaves están en vuelo.
 
-![Resumen](screenshots/02_summary.png)
+![Despegue](screenshots/02_takeoff.png)
 
-### Activos Desplegados
-Grid filtrable con buscador. Click en una tarjeta abre un panel lateral con detalle completo.
+### Amenazas
+Las amenazas aparecen de la más a la menos severa; el radio del círculo es su impacto.
 
-![Activos](screenshots/03_assets.png)
+![Amenazas](screenshots/03_threats.png)
 
-### Amenazas Identificadas
-Tarjetas con severidad, probabilidad e impacto. Matriz de riesgo y gráfico de distribución.
+### Enlaces
+Quién responde a quién: los 22 enlaces trazados sobre la carta.
 
-![Amenazas](screenshots/04_threats.png)
+![Enlaces](screenshots/04_links.png)
 
-### Relaciones Activos — Amenazas
-Grafo interactivo con React Flow. Aristas verdes = "contrarresta", rojas = "amenazado por". Filtrado por tipo de relación.
+### Ficha
+Clic en cualquier unidad o amenaza abre su ficha.
 
-![Relaciones](screenshots/05_relations.png)
+![Ficha](screenshots/05_card.png)
 
-### Evaluación Final
-Nivel de riesgo global y 4 conclusiones operativas.
+### Informe de riesgo
 
-![Cierre](screenshots/06_closing.png)
+![Informe](screenshots/06_debrief.png)
 
 ### Vista Móvil
-Diseño responsive adaptado a pantallas pequeñas.
 
 ![Móvil](screenshots/07_mobile.png)
 
@@ -64,6 +64,9 @@ npm run dev
 
 # Build de producción
 npm run build
+
+# Regenerar las capturas (con el servidor de desarrollo en marcha)
+node scripts/screenshots.mjs
 ```
 
 La app se abrirá en `http://localhost:5173/`.
@@ -78,17 +81,15 @@ Todos los datos son ficticios y están centralizados en un solo archivo:
 src/data/mission.json
 ```
 
-Puedes editar libremente:
-
 | Sección | Qué contiene |
 |---|---|
-| `mission` | Nombre en clave, estado, fases, KPIs |
-| `assets` | Lista de activos (cazas, drones, AWACS, etc.) con nombre, tipo, estado, disponibilidad y posición en el mapa |
-| `threats` | Lista de amenazas con tipo, severidad, probabilidad, impacto y zona |
-| `relations` | Conexiones entre activos y amenazas: qué contrarresta qué, y qué amenaza a qué |
+| `mission` | Nombre en clave, estado, fases (con horas), KPIs |
+| `assets` | Unidades aliadas con tipo, estado, disponibilidad y `position` (en % de la carta) |
+| `threats` | Amenazas con severidad, probabilidad, impacto, zona y `position` opcional. Sin `position` se anotan «fuera de carta»; el tipo `weather` se dibuja como frente |
+| `relations` | Enlaces entre unidades y amenazas: qué contrarresta qué, y qué amenaza a qué |
 | `assessment` | Nivel de riesgo global y conclusiones finales |
 
-Los cambios se reflejan inmediatamente con HMR (Hot Module Replacement).
+Los textos de cada capítulo y las anotaciones a lápiz se calculan a partir de estos datos.
 
 ---
 
@@ -99,10 +100,8 @@ Los cambios se reflejan inmediatamente con HMR (Hot Module Replacement).
 | **React 19** + **TypeScript** | Framework y tipado estricto |
 | **Vite 8** | Bundler y dev server |
 | **Tailwind CSS v4** | Sistema de estilos |
-| **Framer Motion** | Animaciones de scroll y transiciones |
-| **React Flow** | Grafo interactivo de relaciones |
-| **Recharts** | Gráficos de distribución de amenazas |
-| **Lucide React** | Iconografía |
+| **Framer Motion** | Entrada de portada y fichas |
+| **SVG a mano** | Carta, enlaces y matriz de riesgo, sin librerías de gráficos |
 
 ---
 
@@ -110,44 +109,43 @@ Los cambios se reflejan inmediatamente con HMR (Hot Module Replacement).
 
 ```
 src/
-├── components/          # Componentes reutilizables
-│   ├── AnimatedSection.tsx   # Wrapper con animación al scroll
-│   ├── HudCard.tsx           # Tarjeta glassmorphism con marcas HUD
-│   ├── KpiCard.tsx           # Tarjeta KPI con contador animado
-│   ├── Navigation.tsx        # Barra lateral + progreso de scroll
-│   └── StatusBadge.tsx       # Badges de estado y barra de disponibilidad
+├── components/
+│   └── Navigation.tsx    # Pestañas de archivador + barra de progreso
 ├── data/
-│   └── mission.json     # ⬅️ TODOS los datos de la misión aquí
+│   └── mission.json      # ⬅️ TODOS los datos de la misión aquí
 ├── hooks/
-│   └── useUtils.ts      # Hooks personalizados (scroll, counters, clock...)
-├── sections/            # Secciones de la página
-│   ├── HeroSection.tsx       # Portada con radar y reloj
-│   ├── SummarySection.tsx    # Resumen, fases, KPIs, mapa
-│   ├── AssetsSection.tsx     # Grid de activos con filtros y detalle
-│   ├── ThreatsSection.tsx    # Amenazas, matriz de riesgo, gráficos
-│   ├── RelationsSection.tsx  # Grafo React Flow + tabla resumen
-│   └── ClosingSection.tsx    # Evaluación final y footer
+│   └── useUtils.ts       # Sección activa, progreso de lectura, progreso de la historia
+├── story/
+│   ├── timeline.ts       # Capítulos, coreografía (todo es función del scroll), reloj, geometría
+│   ├── Cover.tsx         # Portada del expediente
+│   ├── Storyboard.tsx    # Capítulos + carta fija con reloj y contadores
+│   ├── ChartTable.tsx    # La carta SVG: unidades, amenazas, enlaces, notas a lápiz
+│   ├── DossierCard.tsx   # Ficha de detalle
+│   ├── Debrief.tsx       # Informe de riesgo
+│   └── Annexes.tsx       # Inventario, registro de amenazas, matriz de riesgo
 ├── types/
-│   └── index.ts         # Tipos TypeScript (Asset, Threat, Relation...)
-├── App.tsx              # Componente raíz
-├── main.tsx             # Punto de entrada
-└── index.css            # Estilos globales, tema HUD, animaciones
+│   └── index.ts          # Tipos TypeScript
+├── App.tsx
+├── main.tsx
+└── index.css             # Papel, tinta, sellos, tipografías
 ```
 
 ---
 
-## 🎨 Paleta de Colores
+## 🎨 Paleta
 
 | Color | Hex | Uso |
 |---|---|---|
-| Navy 950 | `#0A1628` | Fondo principal |
-| Navy 800 | `#102542` | Superficies |
-| Navy 700 | `#13294B` | Tarjetas |
-| Navy 600 | `#1E3A5F` | Bordes |
-| Cian Acento | `#38BDF8` | Elementos destacados |
-| Verde | `#22C55E` | Operativo / Bajo |
-| Ámbar | `#F59E0B` | Medio / Limitado |
-| Rojo | `#EF4444` | Crítico / Alto |
+| Papel | `#F1EBDD` | Fondo |
+| Papel claro | `#F8F4EA` | Hojas y carta |
+| Manila | `#E6D3A3` | Carpeta y pestañas |
+| Tinta | `#22252B` | Texto y trazos |
+| Azul aliado | `#2A5DA8` | Unidades propias, «contrarresta» |
+| Rojo hostil | `#B3261E` | Amenazas, «amenaza a», sellos y notas |
+
+Azul y rojo están validados para daltonismo sobre el papel; además, aliado = rectángulo y trazo continuo, hostil = rombo y trazo discontinuo, de modo que el color nunca es la única pista.
+
+Tipografías: Special Elite (máquina de escribir), IBM Plex Mono (datos), Source Serif 4 (texto), Caveat (lápiz).
 
 ---
 

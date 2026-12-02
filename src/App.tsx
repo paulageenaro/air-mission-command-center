@@ -1,28 +1,31 @@
+import { useCallback, useState } from 'react';
 import { Navigation } from './components/Navigation';
-import { HeroSection } from './sections/HeroSection';
-import { SummarySection } from './sections/SummarySection';
-import { AssetsSection } from './sections/AssetsSection';
-import { ThreatsSection } from './sections/ThreatsSection';
-import { RelationsSection } from './sections/RelationsSection';
-import { ClosingSection } from './sections/ClosingSection';
+import { Cover } from './story/Cover';
+import { Storyboard } from './story/Storyboard';
+import { Debrief } from './story/Debrief';
+import { Annexes } from './story/Annexes';
+import { DossierCard } from './story/DossierCard';
 import missionData from './data/mission.json';
-import type { MissionData } from './types';
+import type { MissionData, Selection } from './types';
 
 const data = missionData as MissionData;
 
 function App() {
+  const [selection, setSelection] = useState<Selection>(null);
+  const select = useCallback((s: Selection) => setSelection(s), []);
+
   return (
-    <div className="relative hud-grid min-h-screen">
+    <div className="relative min-h-screen">
       <Navigation />
 
-      <main className="lg:pl-12">
-        <HeroSection mission={data.mission} />
-        <SummarySection mission={data.mission} assets={data.assets} threats={data.threats} />
-        <AssetsSection assets={data.assets} threats={data.threats} relations={data.relations} />
-        <ThreatsSection threats={data.threats} />
-        <RelationsSection assets={data.assets} threats={data.threats} relations={data.relations} />
-        <ClosingSection assessment={data.assessment} />
+      <main>
+        <Cover mission={data.mission} />
+        <Storyboard data={data} selectedId={selection?.id ?? null} onSelect={select} />
+        <Debrief assessment={data.assessment} mission={data.mission} />
+        <Annexes assets={data.assets} threats={data.threats} onSelect={select} />
       </main>
+
+      <DossierCard data={data} selection={selection} onSelect={select} />
     </div>
   );
 }

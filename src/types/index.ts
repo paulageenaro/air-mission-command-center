@@ -63,6 +63,8 @@ export interface Threat {
   zone: string;
   description: string;
   countermeasures: string;
+  /** Map position in % of the chart. Absent for threats with no fixed location. */
+  position?: { x: number; y: number };
 }
 
 export interface Relation {
@@ -86,8 +88,4 @@ export interface MissionData {
   assessment: Assessment;
 }
 
-export interface NavSection {
-  id: string;
-  label: string;
-  icon: string;
-}
+export type Selection = { kind: 'asset' | 'threat'; id: string } | null;
