@@ -46,7 +46,9 @@ export function useActiveSection(sectionIds: string[]): string {
             }
           });
         },
-        { threshold: 0.3, rootMargin: '-10% 0px -60% 0px' }
+        // No threshold: sections are >= 1 viewport tall, so a 0.3 ratio inside
+        // this 30%-high band is never reached. Fire on enter/leave instead.
+        { rootMargin: '-10% 0px -60% 0px' }
       );
 
       observer.observe(el);
